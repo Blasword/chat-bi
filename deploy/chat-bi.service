@@ -1,0 +1,14 @@
+[Unit]
+Description=Chat BI (NL2SQL over DuckDB)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/home/ubuntu/chat-bi
+EnvironmentFile=/home/ubuntu/chat-bi/.env
+ExecStart=/home/ubuntu/chat-bi/.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8001
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
