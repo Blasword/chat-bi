@@ -1,0 +1,56 @@
+"""提示词：把表结构、字段含义和输出格式约束放进 system 提示词。"""
+
+from __future__ import annotations
+
+from datetime import date
+
+from .config import settings
+
+# 这些是表结构之外的业务含义，模型不知道 status 有哪些取值，必须告诉它
+TABLE_NOTES = """
+- orders.status 取值：已完成 / 已退款 / 已取消
+- orders.channel 取值：官网 / APP / 小程序 / 第三方
+- customers.segment 取值：新客 / 老客 / VIP
+- order_items.unit_price 是成交单价（可能低于 products.price，因为有折扣）
+- 退款金额只在 refunds.refund_amount 里；refunds.reason 取值：质量问题 / 尺寸不符 / 物流延迟 / 7天无理由 / 其他
+- 统计"销售额"时通常过滤 orders.status <> '已取消'，金额 = SUM(order_items.quantity * order_items.unit_price)
+"""
+
+
+def build_system_prompt(schema: str) -> str:
+    return f"""你是一个把中文问题翻译成 DuckDB SQL 的助手。
+
+今天日期：{settings.today}
+
+数据库表结构：
+{schema}
+
+表含义与字段取值：
+{TABLE_NOTES}
+
+规则：
+1. 只输出一条 SELECT 语句，使用 DuckDB 语法。
+2. 不要输出 INSERT / UPDATE / DELETE / DROP 等修改数据的语句。
+3. 如果问题用这些表无法回答，只输出 NO_SQL（不要猜、不要编造不存在的字段）。
+4. 输出格式固定为：
+解释：一句话说明你将要查什么
+```sql
+SELECT ...
+```
+"""
+
+
+def build_user_prompt(question: str) -> str:
+    return f"问题：{question}\n请给出查询。"
+
+
+def parse_model_reply(text: str) -> tuple[str, str]:
+    """从模型回答里拆出（解释, SQL 文本）。SQL 的校验交给 sqlguard，这里只管提取。"""
+    from .sqlguard import extract_sql
+
+    explanation = ""
+    for line in (text or "").splitlines():
+        if line.strip().startswith("解释"):
+            explanation = line.split("：", 1)[-1].strip() if "：" in line else line.split(":", 1)[-1].strip()
+            break
+    return explanation, extract_sql(text)
