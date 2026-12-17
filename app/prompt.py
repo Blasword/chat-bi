@@ -14,6 +14,7 @@ TABLE_NOTES = """
 - order_items.unit_price 是成交单价（可能低于 products.price，因为有折扣）
 - 退款金额只在 refunds.refund_amount 里；refunds.reason 取值：质量问题 / 尺寸不符 / 物流延迟 / 7天无理由 / 其他
 - 统计"销售额"时通常过滤 orders.status <> '已取消'，金额 = SUM(order_items.quantity * order_items.unit_price)
+- customers.name 可能重名；按客户统计/排名时要用 customer_id 区分（GROUP BY customer_id, name）
 """
 
 
@@ -37,6 +38,8 @@ def build_system_prompt(schema: str) -> str:
 ```sql
 SELECT ...
 ```
+5. 回答「哪个 / 谁」类问题时，除了名称，也要给出判断依据的数值（如销售额、数量、平均单价）；
+   不要输出与问题无关的 id 列（product_id / customer_id 等），除非问题明确要求。
 """
 
 

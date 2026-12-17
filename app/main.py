@@ -1,4 +1,4 @@
-"""HTTP 入口：/api/health /api/schema /api/ask，以及托管前端构建产物。
+﻿"""HTTP 入口：/api/health /api/schema /api/ask，以及托管前端构建产物。
 
 W2：这一层只做「收参数 → 调 ask() → 返回 JSON」，业务逻辑都在 app/ 里。
 """
@@ -6,9 +6,10 @@ W2：这一层只做「收参数 → 调 ask() → 返回 JSON」，业务逻辑
 from __future__ import annotations
 
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from . import db
 from .ask import ask
@@ -17,6 +18,38 @@ from .config import BASE_DIR, settings
 WEB_DIST = BASE_DIR / "web" / "dist"
 
 app = FastAPI(title="chat-bi", version="0.1.0")
+
+
+class TokenAuthMiddleware(BaseHTTPMiddleware):
+    """访问口令：配置了 ACCESS_TOKEN 后，页面与接口都要带口令。
+
+    第一次用 /?token=xxx 打开 → 种 HttpOnly cookie（30 天）→ 地址栏去掉 token；
+    之后页面里的 fetch 会自动带 cookie。留空则关闭鉴权（本地开发）。
+    """
+
+    async def dispatch(self, request, call_next):
+        token = settings.access_token
+        if not token:
+            return await call_next(request)
+
+        if request.cookies.get("bi_token") == token:
+            return await call_next(request)
+
+        if request.query_params.get("token") == token:
+            if request.url.path.startswith("/api/"):
+                response = await call_next(request)
+            else:
+                response = RedirectResponse(url=request.url.path or "/", status_code=303)
+            response.set_cookie("bi_token", token, httponly=True, samesite="lax", max_age=30 * 24 * 3600)
+            return response
+
+        return JSONResponse(
+            {"ok": False, "error": "需要访问口令：请在地址后加 ?token=你的口令"},
+            status_code=401,
+        )
+
+
+app.add_middleware(TokenAuthMiddleware)
 
 
 class AskRequest(BaseModel):

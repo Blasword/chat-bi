@@ -46,5 +46,8 @@ class Settings:
     # 告诉模型今天的日期，它才能理解"上个月"这类相对时间
     today: str = date.today().isoformat()
 
+    # 访问口令：留空 = 不限制（本地开发）；填了之后页面与接口都要口令
+    access_token: str = os.getenv("ACCESS_TOKEN", "").strip()
+
 
 settings = Settings()
