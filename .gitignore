@@ -6,3 +6,5 @@ pytest-cache-files-*
 data/*.duckdb
 node_modules/
 web/dist/
+.pnpm-store/
+.tmp/
