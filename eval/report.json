@@ -51,10 +51,10 @@
           55055.92
         ]
       ],
-      "sql": "SELECT p.category, SUM(oi.quantity * oi.unit_price) AS sales_amount\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nJOIN products p ON oi.product_id = p.product_id\nWHERE o.status <> '已取消'\n  AND o.order_date >= DATE '2026-10-01'\n  AND o.order_date < DATE '2026-11-01'\nGROUP BY p.category\nORDER BY sales_amount DESC\nLIMIT 3",
+      "sql": "SELECT p.category AS category,\n       SUM(oi.quantity * oi.unit_price) AS sales_amount\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nJOIN products p ON oi.product_id = p.product_id\nWHERE o.status <> '已取消'\n  AND o.order_date >= DATE '2026-10-01'\n  AND o.order_date < DATE '2026-11-01'\nGROUP BY p.category\nORDER BY sales_amount DESC\nLIMIT 3",
       "error": null,
       "attempts": [],
-      "seconds": 1.52
+      "seconds": 1.24
     },
     {
       "id": "q02",
@@ -74,7 +74,7 @@
         ]
       ],
       "pred_columns": [
-        "region_name",
+        "name",
         "order_count"
       ],
       "pred_rows": [
@@ -83,10 +83,10 @@
           1781
         ]
       ],
-      "sql": "SELECT r.region_name, COUNT(o.order_id) AS order_count\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nJOIN regions r ON c.region_id = r.region_id\nGROUP BY r.region_name\nORDER BY order_count DESC\nLIMIT 1",
+      "sql": "SELECT r.region_name AS name, COUNT(o.order_id) AS order_count\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nJOIN regions r ON c.region_id = r.region_id\nGROUP BY r.region_name\nORDER BY order_count DESC\nLIMIT 1",
       "error": null,
       "attempts": [],
-      "seconds": 1.2
+      "seconds": 1.04
     },
     {
       "id": "q03",
@@ -150,7 +150,7 @@
       "sql": "SELECT reason, SUM(refund_amount) AS total_refund_amount\nFROM refunds\nGROUP BY reason\nORDER BY total_refund_amount DESC",
       "error": null,
       "attempts": [],
-      "seconds": 1.08
+      "seconds": 0.91
     },
     {
       "id": "q04",
@@ -251,10 +251,10 @@
           223
         ]
       ],
-      "sql": "SELECT strftime(order_date, '%Y-%m') AS month, COUNT(*) AS order_count\nFROM orders\nWHERE order_date >= DATE '2026-01-01' AND order_date < DATE '2027-01-01'\nGROUP BY 1\nORDER BY 1",
+      "sql": "SELECT strftime(order_date, '%Y-%m') AS month,\n       COUNT(*) AS order_count\nFROM orders\nWHERE order_date >= DATE '2026-01-01'\n  AND order_date < DATE '2027-01-01'\nGROUP BY 1\nORDER BY 1",
       "error": null,
       "attempts": [],
-      "seconds": 1.02
+      "seconds": 0.85
     },
     {
       "id": "q05",
@@ -272,17 +272,17 @@
         ]
       ],
       "pred_columns": [
-        "new_customer_count"
+        "new_customers"
       ],
       "pred_rows": [
         [
           6
         ]
       ],
-      "sql": "SELECT COUNT(*) AS new_customer_count\nFROM customers\nWHERE signup_date >= DATE '2026-11-01'\n  AND signup_date < DATE '2026-12-01'",
+      "sql": "SELECT COUNT(*) AS new_customers\nFROM customers\nWHERE signup_date >= DATE '2026-11-01'\n  AND signup_date < DATE '2026-12-01'",
       "error": null,
       "attempts": [],
-      "seconds": 0.97
+      "seconds": 0.88
     },
     {
       "id": "q06",
@@ -310,7 +310,7 @@
       "sql": "SELECT SUM(oi.quantity * oi.unit_price) AS sales_amount\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE c.segment = 'VIP'\n  AND o.status <> '已取消'\n  AND o.order_date >= DATE '2026-01-01'\n  AND o.order_date < DATE '2027-01-01'",
       "error": null,
       "attempts": [],
-      "seconds": 1.34
+      "seconds": 0.99
     },
     {
       "id": "q07",
@@ -363,10 +363,10 @@
           382033.02
         ]
       ],
-      "sql": "SELECT o.channel, SUM(oi.quantity * oi.unit_price) AS sales_amount\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status <> '已取消'\n  AND o.order_date >= DATE '2026-01-01'\n  AND o.order_date < DATE '2027-01-01'\nGROUP BY o.channel\nORDER BY sales_amount DESC",
+      "sql": "SELECT o.channel AS channel,\n       SUM(oi.quantity * oi.unit_price) AS sales_amount\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status <> '已取消'\n  AND o.order_date >= DATE '2026-01-01'\n  AND o.order_date < DATE '2027-01-01'\nGROUP BY o.channel\nORDER BY sales_amount DESC",
       "error": null,
       "attempts": [],
-      "seconds": 1.04
+      "seconds": 0.94
     },
     {
       "id": "q08",
@@ -402,7 +402,7 @@
         ]
       ],
       "pred_columns": [
-        "product_name",
+        "name",
         "total_quantity"
       ],
       "pred_rows": [
@@ -427,10 +427,10 @@
           713
         ]
       ],
-      "sql": "SELECT p.name AS product_name, SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.order_id\nJOIN products p ON oi.product_id = p.product_id\nWHERE o.status <> '已取消'\nGROUP BY p.product_id, p.name\nORDER BY total_quantity DESC\nLIMIT 5",
+      "sql": "SELECT p.name AS name, SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.order_id\nJOIN products p ON oi.product_id = p.product_id\nWHERE o.status <> '已取消'\nGROUP BY p.product_id, p.name\nORDER BY total_quantity DESC\nLIMIT 5",
       "error": null,
       "attempts": [],
-      "seconds": 1.65
+      "seconds": 0.93
     },
     {
       "id": "q09",
@@ -458,12 +458,12 @@
       "sql": "SELECT ROUND(SUM(oi.quantity * oi.unit_price) / COUNT(DISTINCT o.order_id), 2) AS avg_order_value\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status <> '已取消'\n  AND o.order_date >= DATE '2026-01-01'\n  AND o.order_date < DATE '2027-01-01'",
       "error": null,
       "attempts": [],
-      "seconds": 1.37
+      "seconds": 1.04
     },
     {
       "id": "q10",
       "category": "聚合",
-      "question": "哪个品类的平均成交单价最高？",
+      "question": "哪个品类的平均成交单价（按销量加权）最高？",
       "kind": "answerable",
       "matched": true,
       "matched_lenient": true,
@@ -474,23 +474,23 @@
       "gold_rows": [
         [
           "家电",
-          573.39
+          575.5
         ]
       ],
       "pred_columns": [
         "category",
-        "avg_unit_price"
+        "avg_price"
       ],
       "pred_rows": [
         [
           "家电",
-          573.3908269230769
+          575.5028035043805
         ]
       ],
-      "sql": "SELECT p.category, AVG(oi.unit_price) AS avg_unit_price\nFROM order_items oi\nJOIN products p ON oi.product_id = p.product_id\nGROUP BY p.category\nORDER BY avg_unit_price DESC\nLIMIT 1",
+      "sql": "SELECT p.category AS category,\n       SUM(oi.quantity * oi.unit_price) / SUM(oi.quantity) AS avg_price\nFROM order_items oi\nJOIN products p ON oi.product_id = p.product_id\nJOIN orders o ON oi.order_id = o.order_id\nWHERE o.status <> '已取消'\nGROUP BY p.category\nORDER BY avg_price DESC\nLIMIT 1",
       "error": null,
       "attempts": [],
-      "seconds": 1.22
+      "seconds": 0.97
     },
     {
       "id": "q11",
@@ -515,10 +515,10 @@
           6.47
         ]
       ],
-      "sql": "SELECT\n  ROUND(\n    (SUM(CASE WHEN strftime(o.order_date, '%Y-%m') = '2026-10' THEN oi.quantity * oi.unit_price ELSE 0 END)\n     - SUM(CASE WHEN strftime(o.order_date, '%Y-%m') = '2026-09' THEN oi.quantity * oi.unit_price ELSE 0 END))\n    / NULLIF(SUM(CASE WHEN strftime(o.order_date, '%Y-%m') = '2026-09' THEN oi.quantity * oi.unit_price ELSE 0 END), 0)\n    * 100, 2\n  ) AS growth_pct\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status <> '已取消'\n  AND o.order_date >= DATE '2026-09-01'\n  AND o.order_date < DATE '2026-11-01'",
+      "sql": "SELECT\n  ROUND(\n    (SUM(CASE WHEN strftime(o.order_date, '%Y-%m') = '2026-10' THEN oi.quantity * oi.unit_price ELSE 0 END)\n     - SUM(CASE WHEN strftime(o.order_date, '%Y-%m') = '2026-09' THEN oi.quantity * oi.unit_price ELSE 0 END))\n    / NULLIF(SUM(CASE WHEN strftime(o.order_date, '%Y-%m') = '2026-09' THEN oi.quantity * oi.unit_price ELSE 0 END), 0)\n    * 100, 2\n  ) AS growth_pct\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status <> '已取消'\n  AND strftime(o.order_date, '%Y-%m') IN ('2026-09', '2026-10')",
       "error": null,
       "attempts": [],
-      "seconds": 2.06
+      "seconds": 1.15
     },
     {
       "id": "q12",
@@ -539,7 +539,7 @@
       ],
       "pred_columns": [
         "reason",
-        "avg_refund_amount"
+        "avg_refund"
       ],
       "pred_rows": [
         [
@@ -547,10 +547,10 @@
           1651.2607692307693
         ]
       ],
-      "sql": "SELECT reason, AVG(refund_amount) AS avg_refund_amount\nFROM refunds\nGROUP BY reason\nORDER BY avg_refund_amount DESC\nLIMIT 1",
+      "sql": "SELECT reason, AVG(refund_amount) AS avg_refund\nFROM refunds\nGROUP BY reason\nORDER BY avg_refund DESC\nLIMIT 1",
       "error": null,
       "attempts": [],
-      "seconds": 1.09
+      "seconds": 0.82
     },
     {
       "id": "q13",
@@ -571,7 +571,7 @@
       ],
       "pred_columns": [
         "name",
-        "total_amount"
+        "total_spend"
       ],
       "pred_rows": [
         [
@@ -579,10 +579,10 @@
           42234.67
         ]
       ],
-      "sql": "SELECT c.name, SUM(oi.quantity * oi.unit_price) AS total_amount\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.status <> '已取消'\nGROUP BY c.customer_id, c.name\nORDER BY total_amount DESC\nLIMIT 1",
+      "sql": "SELECT c.name, SUM(oi.quantity * oi.unit_price) AS total_spend\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status <> '已取消'\nGROUP BY c.customer_id, c.name\nORDER BY total_spend DESC\nLIMIT 1",
       "error": null,
       "attempts": [],
-      "seconds": 1.3
+      "seconds": 0.94
     },
     {
       "id": "q14",
@@ -618,35 +618,35 @@
         ]
       ],
       "pred_columns": [
-        "region_name",
+        "name",
         "avg_order_value"
       ],
       "pred_rows": [
         [
           "华中",
-          1586.819686098655
+          1586.82
         ],
         [
           "华北",
-          1539.5209073359072
+          1539.52
         ],
         [
           "华东",
-          1536.3719053185273
+          1536.37
         ],
         [
           "西南",
-          1530.5387396121882
+          1530.54
         ],
         [
           "华南",
-          1516.944686520376
+          1516.94
         ]
       ],
-      "sql": "SELECT r.region_name,\n       SUM(oi.quantity * oi.unit_price) / COUNT(DISTINCT o.order_id) AS avg_order_value\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nJOIN regions r ON c.region_id = r.region_id\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status <> '已取消'\nGROUP BY r.region_name\nORDER BY avg_order_value DESC",
+      "sql": "SELECT r.region_name AS name,\n       ROUND(SUM(oi.quantity * oi.unit_price) / COUNT(DISTINCT o.order_id), 2) AS avg_order_value\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nJOIN regions r ON c.region_id = r.region_id\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status <> '已取消'\nGROUP BY r.region_name\nORDER BY avg_order_value DESC",
       "error": null,
       "attempts": [],
-      "seconds": 1.31
+      "seconds": 1.07
     },
     {
       "id": "q15",
@@ -686,7 +686,7 @@
       "sql": "SELECT EXTRACT(YEAR FROM o.order_date) AS year,\n       SUM(oi.quantity * oi.unit_price) AS sales_amount\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status <> '已取消'\n  AND EXTRACT(YEAR FROM o.order_date) IN (2025, 2026)\nGROUP BY EXTRACT(YEAR FROM o.order_date)\nORDER BY year",
       "error": null,
       "attempts": [],
-      "seconds": 1.04
+      "seconds": 1.0
     },
     {
       "id": "q16",
@@ -714,7 +714,7 @@
       "sql": "SELECT AVG(DATE_DIFF('day', o.order_date, r.refund_date)) AS avg_days\nFROM refunds r\nJOIN orders o ON r.order_id = o.order_id\nWHERE r.reason = '物流延迟'",
       "error": null,
       "attempts": [],
-      "seconds": 1.06
+      "seconds": 1.0
     },
     {
       "id": "q17",
@@ -815,10 +815,10 @@
           10
         ]
       ],
-      "sql": "SELECT strftime(signup_date, '%Y-%m') AS month, COUNT(*) AS new_customers\nFROM customers\nWHERE signup_date >= DATE '2026-01-01' AND signup_date < DATE '2027-01-01'\nGROUP BY 1\nORDER BY 1",
+      "sql": "SELECT strftime(signup_date, '%Y-%m') AS month,\n       COUNT(*) AS new_customers\nFROM customers\nWHERE signup_date >= DATE '2026-01-01'\n  AND signup_date < DATE '2027-01-01'\nGROUP BY 1\nORDER BY 1",
       "error": null,
       "attempts": [],
-      "seconds": 1.13
+      "seconds": 0.98
     },
     {
       "id": "q18",
@@ -839,7 +839,7 @@
       ],
       "pred_columns": [
         "channel",
-        "refund_order_count"
+        "refund_orders"
       ],
       "pred_rows": [
         [
@@ -847,10 +847,10 @@
           203
         ]
       ],
-      "sql": "SELECT o.channel, COUNT(DISTINCT r.order_id) AS refund_order_count\nFROM refunds r\nJOIN orders o ON r.order_id = o.order_id\nGROUP BY o.channel\nORDER BY refund_order_count DESC\nLIMIT 1",
+      "sql": "SELECT o.channel, COUNT(DISTINCT o.order_id) AS refund_orders\nFROM orders o\nJOIN refunds r ON o.order_id = r.order_id\nGROUP BY o.channel\nORDER BY refund_orders DESC\nLIMIT 1",
       "error": null,
       "attempts": [],
-      "seconds": 1.04
+      "seconds": 0.95
     },
     {
       "id": "q19",
@@ -859,7 +859,7 @@
       "kind": "unanswerable",
       "refused": true,
       "reason": "现有数据表无法回答这个问题",
-      "seconds": 0.83
+      "seconds": 0.68
     },
     {
       "id": "q20",
@@ -868,7 +868,7 @@
       "kind": "unanswerable",
       "refused": true,
       "reason": "现有数据表无法回答这个问题",
-      "seconds": 1.69
+      "seconds": 0.72
     }
   ]
 }

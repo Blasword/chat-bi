@@ -15,6 +15,8 @@ TABLE_NOTES = """
 - 退款金额只在 refunds.refund_amount 里；refunds.reason 取值：质量问题 / 尺寸不符 / 物流延迟 / 7天无理由 / 其他
 - 统计"销售额"时通常过滤 orders.status <> '已取消'，金额 = SUM(order_items.quantity * order_items.unit_price)
 - customers.name 可能重名；按客户统计/排名时要用 customer_id 区分（GROUP BY customer_id, name）
+- 「山野优选」是本店名称（整个库的数据都属于这家店），问题里提到它只是指代本店，不需要 WHERE 过滤；
+  customers.name 是顾客姓名，库里没有叫山野优选的顾客
 """
 
 
@@ -40,6 +42,9 @@ SELECT ...
 ```
 5. 回答「哪个 / 谁」类问题时，除了名称，也要给出判断依据的数值（如销售额、数量、平均单价）；
    不要输出与问题无关的 id 列（product_id / customer_id 等），除非问题明确要求。
+6. 列别名用英文 snake_case，并优先用这几个：category、sales_amount、order_count、month、channel、reason、name、
+   total_spend、avg_order_value、avg_price、growth_pct、avg_days、refund_orders、total_quantity、new_customers、
+   avg_refund、total_refund_amount（前端会显示成中文）。
 """
 
 

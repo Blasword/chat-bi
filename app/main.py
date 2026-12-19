@@ -1,4 +1,4 @@
-﻿"""HTTP 入口：/api/health /api/schema /api/ask，以及托管前端构建产物。
+"""HTTP 入口：/api/health /api/schema /api/ask，以及托管前端构建产物。
 
 W2：这一层只做「收参数 → 调 ask() → 返回 JSON」，业务逻辑都在 app/ 里。
 """
@@ -14,6 +14,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from . import db
 from .ask import ask
 from .config import BASE_DIR, settings
+from .labels import display_columns
 
 WEB_DIST = BASE_DIR / "web" / "dist"
 
@@ -73,6 +74,9 @@ def health():
         "model": settings.model,
         "mock": settings.mock,
         "tables": docs,
+        # 数据来源要说清楚：这是脚本生成的模拟数据，不是真实经营数据
+        "dataset": "山野优选电商 · 演示数据（脚本生成，非真实经营数据）",
+        "demo_data": True,
     }
 
 
@@ -92,7 +96,11 @@ def api_ask(request: AskRequest):
         return JSONResponse({"ok": False, "error": "问题不能为空"}, status_code=400)
     if len(question) > 500:
         return JSONResponse({"ok": False, "error": "问题太长（最多 500 字）"}, status_code=400)
-    return ask(question)
+    result = ask(question)
+    if result.get("ok"):
+        # 给前端的中文列名（不改 SQL，不改评估用的 columns）
+        result["display_columns"] = display_columns(result.get("columns") or [])
+    return result
 
 
 # 前端构建产物存在才挂载：开发时跑 vite dev，生产由 FastAPI 直接托管
